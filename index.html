@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#162337">
+  <meta name="description" content="Демонстрационный прототип АИС «ИнвестМонитор» для учета торговых операций и анализа инвестиционного портфеля.">
+  <title>АИС «ИнвестМонитор»</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#overview" aria-label="ИнвестМонитор — главная">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.5 8.2 12l3.5 3.2L20.5 6"/><path d="M14.8 6h5.7v5.7"/></svg></span>
+        <span>АИС «ИнвестМонитор»</span>
+      </a>
+      <div class="nav-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+      <nav class="main-nav" aria-label="Основная навигация">
+        <button class="nav-item active" data-page="overview"><span class="nav-icon">▦</span>Обзор портфеля</button>
+        <button class="nav-item" data-page="journal"><span class="nav-icon">☷</span>Журнал сделок</button>
+        <button class="nav-item" data-page="analytics"><span class="nav-icon">⌁</span>Аналитика доходности</button>
+        <button class="nav-item" data-page="income"><span class="nav-icon">₽</span>Дивиденды и купоны</button>
+        <button class="nav-item" data-page="assets"><span class="nav-icon">◈</span>Справочник активов</button>
+        <button class="nav-item" data-page="reports"><span class="nav-icon">▤</span>Отчеты и экспорт</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="profile-avatar">С</div>
+        <div class="profile-copy"><strong>Мартиросян С.Р.</strong><span>Частный инвестор</span></div>
+        <span class="profile-menu">•••</span>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Открыть меню">☰</button>
+        <div class="page-heading">
+          <div class="eyebrow">ИНВЕСТИЦИОННЫЙ КАБИНЕТ</div>
+          <h1 id="pageTitle">Аналитическая панель портфеля</h1>
+        </div>
+        <div class="top-actions">
+          <label class="portfolio-control"><span>Портфель:</span>
+            <select id="portfolioSelect" aria-label="Выбор портфеля">
+              <option value="main">Основной ИИС (RUB)</option>
+              <option value="broker">Брокерский счет (RUB)</option>
+            </select>
+          </label>
+          <div class="sync-status" id="syncStatus"><span class="status-dot"></span><span>MOEX API: Демо-режим</span></div>
+          <button class="button button-primary" id="topAddButton"><span class="plus">＋</span> Новая операция</button>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <section class="page-section active" id="page-overview">
+          <div class="section-intro"><div><h2>Состояние портфеля</h2><p>Сводные показатели и распределение инвестиционного капитала</p></div><span class="updated-at" id="updatedAt">Обновлено только что</span></div>
+          <div class="metric-grid">
+            <article class="metric-card"><div class="metric-top"><span>Рыночная стоимость портфеля</span><span class="metric-icon blue">◈</span></div><div class="metric-value" id="portfolioValue">1 482 650,00 ₽</div><div class="metric-note positive" id="portfolioGrowth">+230 410,00 ₽ (+18,40%)</div></article>
+            <article class="metric-card"><div class="metric-top"><span>Изменение за торговый день</span><span class="metric-icon green">↗</span></div><div class="metric-value positive" id="dailyChange">+14 280,00 ₽</div><div class="metric-note positive" id="dailyPercent">+0,97% к закрытию вчера</div></article>
+            <article class="metric-card"><div class="metric-top"><span>Дивиденды и купоны (12 мес.)</span><span class="metric-icon violet">₽</span></div><div class="metric-value" id="incomeValue">94 820,00 ₽</div><div class="metric-note positive" id="yieldValue">Див. доходность: 6,39% год.</div></article>
+            <article class="metric-card"><div class="metric-top"><span>Свободный денежный остаток</span><span class="metric-icon amber">▣</span></div><div class="metric-value" id="cashValue">46 190,00 ₽</div><div class="metric-note" id="cashShare">Доля кэша: 3,12%</div></article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="panel chart-panel">
+              <div class="panel-heading"><div><h3>Динамика стоимости и вложенного капитала</h3><p>Изменение оценки портфеля за последние 12 месяцев</p></div><button class="icon-button" title="Информация">ⓘ</button></div>
+              <div class="legend"><span><i class="legend-dot market"></i>Рыночная стоимость</span><span><i class="legend-dot invested"></i>Вложенный капитал</span></div>
+              <div class="chart-wrap"><svg id="portfolioChart" viewBox="0 0 680 230" role="img" aria-label="График динамики стоимости портфеля"></svg></div>
+              <div class="chart-footer"><span>Янв</span><span>Мар</span><span>Май</span><span>Июл</span><span>Сен</span><span>Ноя</span><span>Дек</span></div>
+            </article>
+            <article class="panel allocation-panel">
+              <div class="panel-heading"><div><h3>Структура активов</h3><p>Распределение по классам инструментов</p></div><button class="icon-button" title="Информация">ⓘ</button></div>
+              <div class="allocation-content"><div class="donut" id="allocationDonut"><div class="donut-center"><strong id="assetCount">5</strong><span>активов</span></div></div><div class="allocation-legend" id="allocationLegend"></div></div>
+            </article>
+          </div>
+
+          <article class="panel positions-panel">
+            <div class="panel-heading"><div><h3>Открытые позиции инвестиционного портфеля</h3><p>Рыночная оценка активов на текущий момент</p></div><button class="button button-secondary button-small" data-page-link="assets">Все активы <span>→</span></button></div>
+            <div class="table-scroll"><table class="data-table positions-table"><thead><tr><th>Инструмент</th><th>Класс</th><th class="right">Кол-во</th><th class="right">Ср. цена покупки</th><th class="right">Рыночная цена</th><th class="right">Оценка позиции</th><th class="right">Фин. результат (P&amp;L)</th><th class="right">Доля</th></tr></thead><tbody id="positionsBody"></tbody></table></div>
+            <div class="table-footnote"><span><i class="legend-dot market"></i> Данные представлены для демонстрации</span><span id="positionsCount">5 позиций</span></div>
+          </article>
+        </section>
+
+        <section class="page-section" id="page-journal">
+          <div class="section-intro"><div><h2>Журнал торговых операций и выплат</h2><p>История сделок, денежных потоков и поступлений по выбранному портфелю</p></div><button class="button button-primary" id="journalAddButton">＋ Добавить сделку</button></div>
+          <div class="panel filters-panel">
+            <div class="filter-grid">
+              <label class="field"><span>Инвестиционный портфель</span><select id="filterPortfolio"><option value="all">Все портфели</option><option value="main">Основной ИИС (RUB)</option><option value="broker">Брокерский счет (RUB)</option></select></label>
+              <label class="field"><span>Тип операции</span><select id="filterType"><option value="all">Все операции</option><option value="buy">Покупка</option><option value="sell">Продажа</option><option value="income">Дивиденды / Купон</option><option value="deposit">Пополнение</option><option value="withdraw">Вывод средств</option></select></label>
+              <label class="field search-field"><span>Поиск транзакций</span><input type="search" id="transactionSearch" placeholder="Тикер или название инструмента"></label>
+              <label class="field"><span>Период</span><select id="filterPeriod"><option value="all">За все время</option><option value="30">Последние 30 дней</option><option value="365">Последний год</option></select></label>
+            </div>
+          </div>
+          <article class="panel journal-panel">
+            <div class="panel-heading"><div><h3>История операций</h3><p id="journalSubtitle">Все зарегистрированные транзакции</p></div><button class="button button-secondary button-small" id="exportJournal">Экспорт CSV ↓</button></div>
+            <div class="table-scroll"><table class="data-table journal-table"><thead><tr><th>Дата и время</th><th>Операция</th><th>Инструмент</th><th class="right">Количество, шт.</th><th class="right">Цена, ₽</th><th class="right">Комиссия, ₽</th><th class="right">Сумма, ₽</th><th>Портфель</th></tr></thead><tbody id="journalBody"></tbody></table></div>
+            <div class="empty-state hidden" id="journalEmpty"><div class="empty-icon">⌕</div><strong>Операции не найдены</strong><span>Измени параметры фильтра или зарегистрируй новую операцию.</span></div>
+            <div class="table-footnote"><span id="journalCount">Показано 0 операций</span><span>Суммы указаны в рублях</span></div>
+          </article>
+        </section>
+
+        <section class="page-section" id="page-analytics">
+          <div class="section-intro"><div><h2>Аналитика доходности</h2><p>Оценка финансового результата и структуры капитала</p></div><span class="demo-chip">УЧЕБНЫЕ ДАННЫЕ</span></div>
+          <div class="metric-grid compact-metrics">
+            <article class="metric-card"><div class="metric-top"><span>Нереализованная прибыль</span><span class="metric-icon green">↗</span></div><div class="metric-value positive" id="unrealizedValue">142 625,00 ₽</div><div class="metric-note">По открытым позициям</div></article>
+            <article class="metric-card"><div class="metric-top"><span>Реализованная прибыль</span><span class="metric-icon blue">⌁</span></div><div class="metric-value positive" id="realizedValue">31 450,00 ₽</div><div class="metric-note">По закрытым сделкам</div></article>
+            <article class="metric-card"><div class="metric-top"><span>Денежные выплаты</span><span class="metric-icon violet">₽</span></div><div class="metric-value" id="analyticsIncome">94 820,00 ₽</div><div class="metric-note">Дивиденды и купоны</div></article>
+            <article class="metric-card"><div class="metric-top"><span>Доходность портфеля</span><span class="metric-icon amber">%</span></div><div class="metric-value positive" id="totalReturn">18,40%</div><div class="metric-note">За весь период наблюдения</div></article>
+          </div>
+          <div class="dashboard-grid analytics-grid">
+            <article class="panel chart-panel"><div class="panel-heading"><div><h3>Динамика капитала</h3><p>Рыночная стоимость и вложенные средства</p></div></div><div class="legend"><span><i class="legend-dot market"></i>Рыночная стоимость</span><span><i class="legend-dot invested"></i>Вложенный капитал</span></div><div class="chart-wrap large-chart"><svg id="analyticsChart" viewBox="0 0 680 230" role="img" aria-label="Динамика капитала"></svg></div></article>
+            <article class="panel risk-panel"><div class="panel-heading"><div><h3>Распределение капитала</h3><p>Доля по классам активов</p></div></div><div class="allocation-content"><div class="donut donut-small" id="analyticsDonut"><div class="donut-center"><strong>100%</strong><span>портфель</span></div></div><div class="allocation-legend" id="analyticsLegend"></div></div><div class="risk-note"><span class="status-dot"></span>Показатели рассчитаны на демонстрационном наборе данных.</div></article>
+          </div>
+          <article class="panel info-panel"><div class="panel-heading"><div><h3>Методика расчета</h3><p>Основные показатели, предусмотренные техническим заданием</p></div></div><div class="method-grid"><div><strong>Средневзвешенная цена</strong><span>Учитывает стоимость ранее накопленной позиции, новую партию и комиссию брокера.</span></div><div><strong>Нереализованная прибыль</strong><span>Разница между текущей рыночной стоимостью позиции и ее учетной стоимостью.</span></div><div><strong>Доля актива</strong><span>Отношение рыночной стоимости инструмента к общей стоимости портфеля.</span></div></div></article>
+        </section>
+
+        <section class="page-section" id="page-income">
+          <div class="section-intro"><div><h2>Дивиденды и купоны</h2><p>Поступления от эмитентов и долговых инструментов</p></div><button class="button button-primary" id="incomeAddButton">＋ Зафиксировать выплату</button></div>
+          <div class="metric-grid compact-metrics"><article class="metric-card"><div class="metric-top"><span>Получено за 12 месяцев</span></div><div class="metric-value" id="incomePageTotal">94 820,00 ₽</div><div class="metric-note positive">Дивиденды и купоны</div></article><article class="metric-card"><div class="metric-top"><span>Количество выплат</span></div><div class="metric-value" id="incomePaymentsCount">4</div><div class="metric-note">В журнале операций</div></article></div>
+          <article class="panel journal-panel"><div class="panel-heading"><div><h3>История выплат</h3><p>Начисления дивидендов и купонного дохода</p></div></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Дата и время</th><th>Тип выплаты</th><th>Инструмент</th><th class="right">Сумма, ₽</th><th>Портфель</th></tr></thead><tbody id="incomeBody"></tbody></table></div></article>
+        </section>
+
+        <section class="page-section" id="page-assets">
+          <div class="section-intro"><div><h2>Справочник финансовых инструментов</h2><p>Инструменты, используемые в демонстрационном портфеле</p></div><span class="demo-chip">5 ИНСТРУМЕНТОВ</span></div>
+          <article class="panel journal-panel"><div class="panel-heading"><div><h3>Список активов</h3><p>Тикер, эмитент и класс финансового инструмента</p></div></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Тикер</th><th>Наименование</th><th>Класс</th><th>ISIN / Код</th><th class="right">Рыночная цена, ₽</th><th>Валюта</th></tr></thead><tbody id="assetsBody"></tbody></table></div></article>
+          <div class="notice"><strong>Примечание.</strong> Справочник заполнен тестовыми инструментами. Проверка тикеров и получение котировок через MOEX ISS API в этой версии не выполняются.</div>
+        </section>
+
+        <section class="page-section" id="page-reports">
+          <div class="section-intro"><div><h2>Отчеты и экспорт</h2><p>Выгрузка журнала операций и текущей структуры портфеля</p></div></div>
+          <div class="report-grid"><article class="panel report-card"><div class="report-icon blue">▤</div><h3>Журнал операций</h3><p>Выгрузка истории сделок и денежных потоков в формате CSV для открытия в Excel или электронных таблицах.</p><button class="button button-secondary" id="exportAll">Скачать журнал CSV ↓</button></article><article class="panel report-card"><div class="report-icon green">◈</div><h3>Открытые позиции</h3><p>Экспорт текущих позиций с количеством бумаг, средней ценой покупки, рыночной оценкой и финансовым результатом.</p><button class="button button-secondary" id="exportPositions">Скачать позиции CSV ↓</button></article></div>
+          <div class="notice"><strong>Состав прототипа.</strong> Экранные формы, демонстрационная модель портфеля, базовые операции и экспорт. Серверная авторизация, PostgreSQL и интеграция с MOEX ISS API описаны в проектной документации и могут быть реализованы на следующем этапе.</div>
+        </section>
+      </div>
+      <footer class="app-footer"><span>АИС «ИнвестМонитор» <span class="footer-separator">·</span> Учебный прототип</span><span>Демонстрационный режим <i class="status-dot"></i></span></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="operationModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header"><div><span class="modal-eyebrow">ЖУРНАЛ ОПЕРАЦИЙ</span><h2 id="modalTitle">Регистрация новой торговой операции</h2></div><button class="close-button" id="closeModal" aria-label="Закрыть">×</button></div>
+      <div class="operation-tabs" role="tablist" aria-label="Тип операции">
+        <button class="operation-tab active" data-operation="buy">Покупка</button>
+        <button class="operation-tab" data-operation="sell">Продажа</button>
+        <button class="operation-tab" data-operation="income">Дивиденды / Купон</button>
+        <button class="operation-tab" data-operation="deposit">Пополнение</button>
+        <button class="operation-tab extra-tab" data-operation="withdraw">Вывод</button>
+      </div>
+      <form id="operationForm">
+        <label class="field modal-field"><span>Инвестиционный портфель</span><select id="modalPortfolio"><option value="main">Основной ИИС (RUB)</option><option value="broker">Брокерский счет (RUB)</option></select></label>
+        <div id="instrumentGroup"><label class="field modal-field"><span>Финансовый инструмент (Тикер / ISIN)</span><input id="instrumentInput" list="instrumentOptions" autocomplete="off" placeholder="Например, SBER — ПАО Сбербанк" required><datalist id="instrumentOptions"><option value="SBER — ПАО Сбербанк (RU0009029540)"><option value="LKOH — ПАО НК Лукойл (RU0009024277)"><option value="SU26238 — ОФЗ-ПД 26238"><option value="LQDT — БПИФ Ликвидность"><option value="YDEX — МКПАО Яндекс"></datalist></label></div>
+        <div class="form-two-columns" id="quantityPriceGroup"><label class="field modal-field"><span id="quantityLabel">Количество бумаг, шт.</span><input type="number" id="quantityInput" min="0.0001" step="0.0001" value="50" required></label><label class="field modal-field"><span id="priceLabel">Цена за единицу, ₽</span><input type="number" id="priceInput" min="0.01" step="0.01" value="284.40" required></label></div>
+        <div class="form-two-columns" id="commissionDateGroup"><label class="field modal-field"><span>Комиссия брокера, ₽</span><input type="number" id="commissionInput" min="0" step="0.01" value="4.27"></label><label class="field modal-field"><span>Дата и время исполнения</span><input type="datetime-local" id="dateInput" required></label></div>
+        <div class="form-two-columns hidden" id="amountDateGroup"><label class="field modal-field"><span id="amountLabel">Сумма операции, ₽</span><input type="number" id="amountInput" min="0.01" step="0.01" value="10000"></label><label class="field modal-field"><span>Дата и время</span><input type="datetime-local" id="cashDateInput"></label></div>
+        <div class="calculation-box"><span id="calculationLabel">Итоговая сумма списания со счета:</span><strong id="calculationValue">14 224,27 ₽</strong></div>
+        <div class="form-error hidden" id="formError" role="alert"></div>
+        <div class="modal-footer"><button type="button" class="button button-secondary" id="cancelModal">Отмена</button><button type="submit" class="button button-primary" id="saveOperation">Сохранить операцию <span>→</span></button></div>
+      </form>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
